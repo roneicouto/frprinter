@@ -1,0 +1,3 @@
+/out/FRPrinter.pdb
+/out/AgenteImpressao.Core.pdb
+/out/FRPrinter.exe

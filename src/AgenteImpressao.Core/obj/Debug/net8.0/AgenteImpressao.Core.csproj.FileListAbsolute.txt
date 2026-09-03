@@ -1,0 +1,11 @@
+/src/src/AgenteImpressao.Core/bin/Debug/net8.0/AgenteImpressao.Core.deps.json
+/src/src/AgenteImpressao.Core/bin/Debug/net8.0/AgenteImpressao.Core.dll
+/src/src/AgenteImpressao.Core/bin/Debug/net8.0/AgenteImpressao.Core.pdb
+/src/src/AgenteImpressao.Core/obj/Debug/net8.0/AgenteImpressao.Core.GeneratedMSBuildEditorConfig.editorconfig
+/src/src/AgenteImpressao.Core/obj/Debug/net8.0/AgenteImpressao.Core.AssemblyInfoInputs.cache
+/src/src/AgenteImpressao.Core/obj/Debug/net8.0/AgenteImpressao.Core.AssemblyInfo.cs
+/src/src/AgenteImpressao.Core/obj/Debug/net8.0/AgenteImpressao.Core.csproj.CoreCompileInputs.cache
+/src/src/AgenteImpressao.Core/obj/Debug/net8.0/AgenteImpressao.Core.dll
+/src/src/AgenteImpressao.Core/obj/Debug/net8.0/refint/AgenteImpressao.Core.dll
+/src/src/AgenteImpressao.Core/obj/Debug/net8.0/AgenteImpressao.Core.pdb
+/src/src/AgenteImpressao.Core/obj/Debug/net8.0/ref/AgenteImpressao.Core.dll

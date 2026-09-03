@@ -1,0 +1,3 @@
+/src/publish/FRPrinter.pdb
+/src/publish/AgenteImpressao.Core.pdb
+/src/publish/FRPrinter.exe
