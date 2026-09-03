@@ -63,15 +63,27 @@ servidor.Start();
 
 using var tray = new TrayApp(versao, ambiente, config.Porta, impressoraPadrao.ObterNomeImpressoraPadrao, pastaLogs);
 
-// Verificação de atualização em background (não bloqueia o startup).
-// Só roda em Production — em dev não faz sentido checar GitHub Releases.
+// Verificação de atualização — só em Production (em dev não faz sentido checar GitHub Releases).
+System.Windows.Forms.Timer? timerUpdate = null;
 if (string.Equals(ambiente, "Production", StringComparison.OrdinalIgnoreCase)
     && config.UpdateUrl is not null)
 {
-    _ = VerificarAtualizacaoAsync(config.UpdateUrl, tray);
+    var updateUrl = config.UpdateUrl;
+
+    // Verificação imediata no startup.
+    _ = VerificarAtualizacaoAsync(updateUrl, tray, interativo: false);
+
+    // Timer periódico a cada 6 horas — baixa e aplica silenciosamente.
+    timerUpdate = new System.Windows.Forms.Timer { Interval = (int)TimeSpan.FromHours(6).TotalMilliseconds };
+    timerUpdate.Tick += (_, _) => _ = VerificarAtualizacaoAsync(updateUrl, tray, interativo: false);
+    timerUpdate.Start();
+
+    // Botão manual no menu do tray.
+    tray.AdicionarBotaoAtualizacao(() => _ = VerificarAtualizacaoAsync(updateUrl, tray, interativo: true));
 }
 
 Application.Run();
+timerUpdate?.Dispose();
 
 static string LerRecursoEmbutido(string nomeArquivo)
 {
@@ -134,7 +146,7 @@ static bool GarantirSumatra(string destino, string? urlDownload, string baseDir)
     return false;
 }
 
-static async Task VerificarAtualizacaoAsync(string updateUrl, TrayApp tray)
+static async Task VerificarAtualizacaoAsync(string updateUrl, TrayApp tray, bool interativo)
 {
     try
     {
@@ -143,23 +155,49 @@ static async Task VerificarAtualizacaoAsync(string updateUrl, TrayApp tray)
 
         if (!mgr.IsInstalled)
         {
+            if (interativo)
+                MessageBox.Show("Verificação de atualizações disponível apenas na versão instalada.",
+                    "FRPrinter", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
         var novaVersao = await mgr.CheckForUpdatesAsync();
         if (novaVersao is null)
         {
+            if (interativo)
+                MessageBox.Show("Você já está na versão mais recente.",
+                    "FRPrinter", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
 
         await mgr.DownloadUpdatesAsync(novaVersao);
-        tray.MostrarBalao("Atualização disponível",
-            $"Versão {novaVersao.TargetFullRelease.Version} será aplicada ao reiniciar.");
 
-        mgr.WaitExitThenApplyUpdates(novaVersao.TargetFullRelease);
+        if (interativo)
+        {
+            var resposta = MessageBox.Show(
+                $"Versão {novaVersao.TargetFullRelease.Version} disponível.\n\nDeseja atualizar agora? O FRPrinter será reiniciado.",
+                "Atualização disponível",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (resposta == DialogResult.Yes)
+            {
+                mgr.ApplyUpdatesAndRestart(novaVersao.TargetFullRelease);
+                return;
+            }
+
+            tray.MostrarBalao("Atualização pendente",
+                $"Versão {novaVersao.TargetFullRelease.Version} será aplicada automaticamente em breve.");
+            return;
+        }
+
+        // Automático (startup/timer): aplica e reinicia silenciosamente.
+        mgr.ApplyUpdatesAndRestart(novaVersao.TargetFullRelease);
     }
     catch
     {
-        // Falha de update nunca deve impedir o funcionamento normal.
+        if (interativo)
+            MessageBox.Show("Não foi possível verificar atualizações. Tente novamente mais tarde.",
+                "FRPrinter", MessageBoxButtons.OK, MessageBoxIcon.Warning);
     }
 }

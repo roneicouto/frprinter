@@ -3,11 +3,12 @@ namespace AgenteImpressao;
 public sealed class TrayApp : IDisposable
 {
     private readonly NotifyIcon _notifyIcon;
+    private readonly ContextMenuStrip _menu;
 
     public TrayApp(string versao, string ambiente, int porta, Func<string?> obterImpressoraPadrao, string pastaLogs)
     {
-        var menu = new ContextMenuStrip();
-        menu.Items.Add("Status", null, (_, _) =>
+        _menu = new ContextMenuStrip();
+        _menu.Items.Add("Status", null, (_, _) =>
         {
             var impressora = obterImpressoraPadrao() ?? "(nenhuma impressora padrão detectada)";
             MessageBox.Show(
@@ -16,21 +17,28 @@ public sealed class TrayApp : IDisposable
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
         });
-        menu.Items.Add("Abrir pasta de logs", null, (_, _) =>
+        _menu.Items.Add("Abrir pasta de logs", null, (_, _) =>
         {
             Directory.CreateDirectory(pastaLogs);
             System.Diagnostics.Process.Start("explorer.exe", pastaLogs);
         });
-        menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Sair", null, (_, _) => Application.Exit());
+        _menu.Items.Add(new ToolStripSeparator());
+        _menu.Items.Add("Sair", null, (_, _) => Application.Exit());
 
         _notifyIcon = new NotifyIcon
         {
             Icon = CarregarIconeTray(),
             Text = "FRPrinter",
-            ContextMenuStrip = menu,
+            ContextMenuStrip = _menu,
             Visible = true,
         };
+    }
+
+    public void AdicionarBotaoAtualizacao(Action verificar)
+    {
+        var separadorSair = _menu.Items[_menu.Items.Count - 2]; // separator antes do "Sair"
+        var indiceSeparador = _menu.Items.IndexOf(separadorSair);
+        _menu.Items.Insert(indiceSeparador, new ToolStripMenuItem("Verificar atualizações", null, (_, _) => verificar()));
     }
 
     public void MostrarBalao(string titulo, string texto)
