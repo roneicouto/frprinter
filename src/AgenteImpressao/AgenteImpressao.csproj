@@ -11,7 +11,7 @@
          projeto/solução). -->
     <AssemblyName>FRPrinter</AssemblyName>
     <ApplicationIcon>..\..\assets\frprinter.ico</ApplicationIcon>
-    <Version>1.1.2</Version>
+    <Version>1.1.3</Version>
     <!-- Permite compilar (não executar) este projeto Windows-only a partir de
          Linux/macOS — usado pelo pipeline de CI e pela máquina de dev do
          time, que não tem Windows. Rodar de fato exige win-x64. -->
