@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- Nome do binário final é a marca voltada ao lojista: FRPrinter.exe
+         (não "AgenteImpressao" — esse continua sendo só o nome interno do
+         projeto/solução). -->
+    <AssemblyName>FRPrinter</AssemblyName>
+    <ApplicationIcon>..\..\assets\frprinter.ico</ApplicationIcon>
+    <Version>1.1.0</Version>
+    <!-- Permite compilar (não executar) este projeto Windows-only a partir de
+         Linux/macOS — usado pelo pipeline de CI e pela máquina de dev do
+         time, que não tem Windows. Rodar de fato exige win-x64. -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <!-- Sem isto, DLLs nativas (WPF/D3D, arrastadas junto pelo runtime pack
+         de WinForms) ficam soltas ao lado do .exe em vez de embutidas —
+         quebraria a promessa de "baixar 1 arquivo só". -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <!-- PublishTrimmed não é suportado com Windows Forms (NETSDK1175) —
+         binário fica maior (~60-70MB self-contained sem trim, vs os
+         15-35MB estimados na SPEC antes de descobrir essa restrição), mas
+         ainda é um único .exe para baixar, sem instalar runtime separado. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AgenteImpressao.Core\AgenteImpressao.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="appsettings.json" />
+    <EmbeddedResource Include="appsettings.Development.json" />
+    <EmbeddedResource Include="..\..\assets\frprinter-tray.ico" LogicalName="AgenteImpressao.frprinter-tray.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Velopack" Version="1.2.0" />
+  </ItemGroup>
+
+</Project>

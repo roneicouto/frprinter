@@ -1,0 +1,56 @@
+name: Release FRPrinter
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Extract version from tag
+        id: version
+        shell: bash
+        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_OUTPUT
+
+      - name: Publish
+        run: |
+          dotnet publish src/AgenteImpressao -c Release -o publish -p:Version=${{ steps.version.outputs.VERSION }}
+          Copy-Item vendor\SumatraPDF.exe publish\SumatraPDF.exe
+
+      - name: Install vpk
+        run: dotnet tool install -g vpk
+
+      - name: Package with Velopack
+        run: |
+          vpk pack `
+            --packId FRPrinter `
+            --packVersion ${{ steps.version.outputs.VERSION }} `
+            --packDir publish `
+            --mainExe FRPrinter.exe `
+            --icon assets\frprinter.ico `
+            --outputDir releases
+
+      - name: List release artifacts
+        run: Get-ChildItem releases | Format-Table Name, Length
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create ${{ github.ref_name }} `
+            --title "FRPrinter ${{ github.ref_name }}" `
+            --generate-notes `
+            (Get-ChildItem releases\* | ForEach-Object { $_.FullName })
