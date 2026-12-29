@@ -52,7 +52,8 @@ if (!GarantirSumatra(caminhoSumatra, config.SumatraUrl, baseDir))
 }
 
 var impressoraPadrao = new ImpressoraPadraoWindows();
-var pdfPrinter = new SumatraPdfPrinter(caminhoSumatra);
+var escalaCupom = new EscalaCupom(Path.Combine(pastaDados, "escala-cupom.txt"));
+var pdfPrinter = new SumatraPdfPrinter(caminhoSumatra, escalaCupom);
 
 var allowlist = new OriginAllowlist(config.CorsAllowlist);
 var health = new HealthEndpoint(impressoraPadrao, versao);
@@ -62,6 +63,7 @@ using var servidor = new AgenteHttpServer($"http://127.0.0.1:{config.Porta}/", a
 servidor.Start();
 
 using var tray = new TrayApp(versao, ambiente, config.Porta, impressoraPadrao.ObterNomeImpressoraPadrao, pastaLogs);
+tray.AdicionarAjusteEscala(escalaCupom);
 
 // Verificação de atualização — só em Production (em dev não faz sentido checar GitHub Releases).
 System.Windows.Forms.Timer? timerUpdate = null;

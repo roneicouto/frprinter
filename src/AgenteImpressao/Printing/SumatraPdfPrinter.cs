@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using AgenteImpressao.Core.Configuration;
 using AgenteImpressao.Core.Printing;
 
 namespace AgenteImpressao.Printing;
@@ -15,7 +16,7 @@ namespace AgenteImpressao.Printing;
 /// mais adiante: incluir o texto da licença GPLv3 no instalador/distribuição
 /// (aviso de atribuição, não é bloqueio técnico).
 /// </summary>
-public sealed class SumatraPdfPrinter(string caminhoSumatraExe) : IPdfPrinter
+public sealed class SumatraPdfPrinter(string caminhoSumatraExe, EscalaCupom escalaCupom) : IPdfPrinter
 {
     public async Task<ResultadoImpressao> ImprimirAsync(byte[] pdfBytes, string nomeImpressora, CancellationToken ct)
     {
@@ -24,7 +25,7 @@ public sealed class SumatraPdfPrinter(string caminhoSumatraExe) : IPdfPrinter
 
         try
         {
-            await File.WriteAllBytesAsync(arquivoTemp, pdfBytes, ct);
+            await File.WriteAllBytesAsync(arquivoTemp, AjusteCupom.Aplicar(pdfBytes, escalaCupom.Ler()), ct);
 
             using var processo = new Process
             {
@@ -33,7 +34,7 @@ public sealed class SumatraPdfPrinter(string caminhoSumatraExe) : IPdfPrinter
                     FileName = caminhoSumatraExe,
                     // -print-to já faz o SumatraPDF sair sozinho após imprimir
                     // (sem abrir janela); -silent evita qualquer diálogo de erro.
-                    ArgumentList = { "-print-to", nomeImpressora, "-print-settings", EscalaImpressao.Definir(pdfBytes), "-silent", arquivoTemp },
+                    ArgumentList = { "-print-to", nomeImpressora, "-print-settings", "noscale", "-silent", arquivoTemp },
                     UseShellExecute = false,
                     CreateNoWindow = true,
                     RedirectStandardError = true,
