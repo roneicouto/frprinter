@@ -33,7 +33,7 @@ public sealed class SumatraPdfPrinter(string caminhoSumatraExe) : IPdfPrinter
                     FileName = caminhoSumatraExe,
                     // -print-to já faz o SumatraPDF sair sozinho após imprimir
                     // (sem abrir janela); -silent evita qualquer diálogo de erro.
-                    ArgumentList = { "-print-to", nomeImpressora, "-print-settings", "noscale", "-silent", arquivoTemp },
+                    ArgumentList = { "-print-to", nomeImpressora, "-print-settings", EscalaImpressao.Definir(pdfBytes), "-silent", arquivoTemp },
                     UseShellExecute = false,
                     CreateNoWindow = true,
                     RedirectStandardError = true,
